@@ -1,0 +1,38 @@
+#nav a[aria-current=page]{color:var(--blue);box-shadow:inset 0 -2px currentColor}
+#nav a[aria-current=page]::after{display:none}
+header .top #nav{gap:clamp(14px,2vw,32px)}
+@media(min-width:920px) and (max-width:1140px){header .top #nav{gap:14px}header .top .brand{font-size:23px}header .top .controls{gap:7px}#soundText{display:none}}
+.subPage #content{padding-top:var(--nav)}
+.subPage .soundControls,.subPage .controls>i,.subPage #motion,.subPage #progress{display:none}
+.taskPage #library{position:static;overflow:visible;min-height:calc(100svh - var(--nav))}
+.taskPage #libSide{top:calc(var(--nav) + 14px)}
+.taskPage .exitLibrary{display:none}
+.taskPage .libHero h1{position:static;transform:none;width:auto;padding:0}
+.taskPage #library .libThumb img{display:block}
+.walkPage #tasks{margin-top:0}
+.filmBox{position:relative;border-radius:14px;overflow:hidden;background:#031223;box-shadow:0 16px 35px -22px #09284970}
+#exhibit .filmBox video{display:block;width:100%;height:auto;aspect-ratio:1600/736;object-fit:contain;background:#041224}
+.filmStart{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:clamp(43px,5vw,72px);aspect-ratio:1;border-radius:50%;background:#071831b8;color:white;display:grid;place-items:center;padding-left:4px;backdrop-filter:blur(5px);border:1px solid #ceddf694}
+.filmStart[hidden],.practice[hidden],.steps[hidden],.filmSolution[hidden]{display:none!important}
+.filmStart:hover{background:#1550aa}
+.shortFilms{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-top:16px}
+.shortFilms button{display:flex;gap:11px;font-size:14px;text-align:left;align-items:center;min-width:0;color:var(--low);font-weight:550;border-bottom:2px solid transparent;padding:0 0 12px}
+.shortFilms button[aria-pressed=true],.shortFilms button:hover{color:var(--filmBlue);border-color:var(--filmBlue)}
+.shortFilms button span{width:47%;position:relative;flex:none}
+.shortFilms img{width:100%;aspect-ratio:1.7;object-fit:cover;border-radius:7px;display:block}
+.shortFilms small{position:absolute;bottom:4px;right:4px;padding:2px 4px;font:11px Plex,monospace;background:#011329c4;color:#fff;border-radius:4px}
+.practice p,.filmSolution{color:var(--secondary);font-size:15px}
+.practice input{display:block;width:100%;color:var(--ink);padding:12px 14px;border-radius:9px;border:1px solid var(--line);margin:12px 0;font:15px Inter;background:var(--paper)}
+.practice .btn{font-size:14px;margin-bottom:12px}
+.listenExcerpt{margin:10px 0;display:flex;align-items:center;gap:6px}
+.filmCredit{display:block;color:var(--low);font-size:12px;margin-top:14px}
+a.filmCredit{font-weight:550;color:var(--filmBlue);font-size:14px}
+@media(max-width:1120px){.shortFilms button{flex-flow:column;align-items:start;gap:7px}.shortFilms button span{width:100%}.shortFilms button img{aspect-ratio:2.15}.shortFilms{gap:10px}}
+@media(max-width:740px){.shortFilms button{font-size:12px}.shortFilms small{font-size:9px}.shortFilms{gap:7px}.filmStart svg{width:17px}}
+
+#paper:disabled,#paper:disabled:hover{opacity:1;color:var(--secondary);border:1px solid var(--line);background:color-mix(in srgb,var(--paper2) 90%,transparent);box-shadow:none;transform:none;cursor:default}
+#paper .soon,.soonContact .soon{font-weight:400;opacity:.92}
+.soonContact{color:#aec0db;font-size:13px;display:inline-flex;gap:.35em;align-items:center}
+body:not(.taskPage){overflow-x:clip}
+
+html:has(#home){overflow-x:clip}
