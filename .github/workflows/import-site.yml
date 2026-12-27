@@ -1,0 +1,54 @@
+name: Import website files
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/import-site.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  import:
+    if: github.repository == 'WentingZou/audio-last-exam' && github.ref == 'refs/heads/main' && github.actor == 'WentingZou'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Verify and import the website once
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [[ -d docs ]]; then
+            echo 'No pending website import.'
+            exit 0
+          fi
+          archive="$RUNNER_TEMP/website.zip"
+          : > "$archive"
+          releases="$RUNNER_TEMP/releases.json"
+          gh api "repos/$GITHUB_REPOSITORY/releases" > "$releases"
+          for n in $(seq -f '%03g' 1 22); do
+            file="website.zip.$n"
+            id=$(jq -er --arg name "$file" '.[] | select(.draft and .name == "Audio’s Last Exam V13 website import") | .assets[] | select(.name == $name and .state == "uploaded") | .id' "$releases")
+            [[ "$id" =~ ^[0-9]+$ ]]
+            echo "Downloading $file"
+            gh api -H 'Accept: application/octet-stream' "repos/$GITHUB_REPOSITORY/releases/assets/$id" > "$archive.part"
+            cat "$archive.part" >> "$archive"
+          done
+          echo "6b5278ac6e37302fe3b3437ebab5924ec4b14d23e7fee778bb73a09b33675e38  $archive" | sha256sum --check -
+          unzip -q "$archive" -d docs
+          test -s docs/index.html
+          test -s docs/edition13.html
+          test -f docs/.nojekyll
+          test "$(find docs/media -type f | wc -l)" -eq 522
+          test "$(find docs -type f | wc -l)" -eq 580
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- docs
+          test "$(git write-tree --prefix=docs/)" = '705104fc475b773874ea54845a3c36a93cf214a7'
+          git commit -qm 'Publish editable Audio’s Last Exam V13 site under docs/'
+          git push origin HEAD:main
