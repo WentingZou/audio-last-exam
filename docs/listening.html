@@ -16,7 +16,7 @@
    <div class="transportLab">
     <button id="play" aria-label="Play clip"></button><button id="replay" aria-label="Replay clip">↺</button>
     <time></time><input aria-label="Scrub recording" type="range" min="0" step=".001" value="0"><select aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
-    <button id="labSound">Sound off</button>
+    <button id="labSound" aria-pressed="true" title="Mute clip">Sound on</button>
    </div>
    <div class="evidenceHead"><strong id="frameTitle">Evidence frames</strong><span>Select to view full frame</span></div>
    <div id="proof"></div>
@@ -25,6 +25,6 @@
  </div>
  <footer><span>Waveform from the recording · Images from the task’s evidence file</span><a id="source" target="_blank" rel="noreferrer">View task ↗</a></footer>
 </main>
-<audio muted preload="metadata"></audio>
+<audio preload="metadata"></audio>
 <dialog><button id="dismiss" aria-label="Close image">×</button><img alt=""><p></p></dialog>
-<script src="./signals12.js"></script><script src="./particle13.js"></script><script src="./listening.js"></script></body></html>
+<script src="./signals12.js"></script><script src="./particle13.js"></script><script src="./listening.js?v=13-audio1"></script></body></html>

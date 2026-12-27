@@ -31,7 +31,21 @@ function sync(t){
  if(idx!==n){idx=n;[...$('#proof').children].forEach((b,j)=>b.setAttribute('aria-current',j===n?'true':'false'))}
  draw()
 }
-function stop(){audio.pause();cancelAnimationFrame(raf);clip.innerHTML=playIcon;clip.setAttribute('aria-label','Play clip')}
+const headerSound=main&&document.getElementById('sound');
+let ownsHeader=false;
+function syncSound(){
+ const enabled=!audio.muted&&audio.volume>0;
+ snd.textContent=enabled?'Sound on':'Sound off';
+ snd.title=enabled?'Mute clip':'Unmute clip';
+ snd.setAttribute('aria-pressed',String(enabled));
+ if(!headerSound||(audio.paused&&!ownsHeader))return;
+ ownsHeader=!audio.paused;
+ const live=ownsHeader&&enabled;
+ headerSound.setAttribute('aria-pressed',String(live));
+ headerSound.title=live?'Pause playback':ownsHeader?'Unmute clip':'Play a recording';
+ document.getElementById('soundText').textContent=live?'Sound on':'Sound off';
+}
+function stop(){audio.pause();cancelAnimationFrame(raf);clip.innerHTML=playIcon;clip.setAttribute('aria-label','Play clip');syncSound()}
 function tick(){
  if(audio.paused)return;
  if(audio.currentTime>=to){stop();sync(to);return}
@@ -41,7 +55,7 @@ function start(replay=false){
  if(main){state.stopFilm?.();clearDesk()}
  if(replay||pos>=to-.005)sync(from);
  audio.currentTime=pos;audio.playbackRate=+speed.value;
- audio.play().then(()=>{clip.innerHTML=pauseIcon;clip.setAttribute('aria-label','Pause clip');cancelAnimationFrame(raf);tick()}).catch(e=>{if(e.name!=='AbortError')$('#plotTime').textContent='Playback unavailable'})
+ audio.play().then(()=>{if(audio.paused)return;syncSound();clip.innerHTML=pauseIcon;clip.setAttribute('aria-label','Pause clip');cancelAnimationFrame(raf);tick()}).catch(e=>{if(e.name!=='AbortError')$('#plotTime').textContent='Playback unavailable'})
 }
 function load(k,maintain=false){
  stop();mode=k;variant=main?(variant||'A'):location.hash==='#B'?'B':'A';phase=0;
@@ -69,8 +83,25 @@ if(!main)$('#dimensions').onclick=e=>{let b=e.target.closest('button');if(b){loa
 $('#proof').onclick=e=>{const b=e.target.closest('button');if(!b)return;stop();const f=data[8][+b.dataset.index];sync(f[1]);$('dialog img').src=b.querySelector('img').src;$('dialog img').alt=f[2];$('dialog p').textContent=getT()+' · '+f[2];dialog.showModal()};
 $('#dismiss').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
 clip.onclick=()=>audio.paused?start():stop();$('#replay').onclick=()=>start(true);
-snd.onclick=()=>{audio.muted=!audio.muted;snd.textContent=audio.muted?'Sound off':'Sound on';snd.setAttribute('aria-pressed',!audio.muted)};
-audio.muted=true;audio.onended=()=>{stop();sync(to)};
+// Enable the source recording on the first user-initiated play. A manual mute
+// then persists across replay, capability changes and recording switches.
+audio.defaultMuted=false;
+audio.muted=false;
+audio.onvolumechange=syncSound;
+audio.onpause=()=>{if(audio.paused)stop()};
+audio.onended=()=>{stop();sync(to)};
+snd.onclick=()=>{audio.muted=!audio.muted;syncSound()};
+if(headerSound){
+ const otherPlayback=headerSound.onclick;
+ headerSound.onclick=function(event){
+  const rect=main.getBoundingClientRect(),mid=window.innerHeight/2;
+  const inLab=rect.top<=mid&&rect.bottom>mid&&!document.querySelector('dialog[open]');
+  if(audio.paused&&!inLab)return otherPlayback.call(this,event);
+  if(!audio.paused&&!audio.muted){stop();return}
+  audio.muted=false;
+  if(audio.paused)start();else syncSound()
+ };
+}
 seek.oninput=()=>{stop();sync(+seek.value)};speed.onchange=()=>audio.playbackRate=+speed.value;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
 if(!main)window.addEventListener('hashchange',()=>load(mode));
