@@ -1,5 +1,5 @@
 'use strict';
-const $=(s,root=document)=>root.querySelector(s),$$=(s,root=document)=>Array.from(root.querySelectorAll(s)),clamp=(v,m=0,M=1)=>Math.max(m,Math.min(M,v)),mix=(a,b,v)=>a+(b-a)*v,fade=(v)=>clamp(v)**2*(3-2*clamp(v)),digits=i=>String(i).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),repo='https://github.com/WentingZou/audio-last-exam';
+const $=(s,root=document)=>root.querySelector(s),$$=(s,root=document)=>Array.from(root.querySelectorAll(s)),clamp=(v,m=0,M=1)=>Math.max(m,Math.min(M,v)),mix=(a,b,v)=>a+(b-a)*v,fade=(v)=>clamp(v)**2*(3-2*clamp(v)),digits=i=>String(i).padStart(2,'0'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const paths={
  moon:'M20.6 14.2A9 9 0 0 1 9.8 3.4a9 9 0 1 0 10.8 10.8Z',sun:'M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0Z',
  menu:'M3 8h18M3 16h18',tiles:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',

@@ -30,9 +30,22 @@ a.filmCredit{font-weight:550;color:var(--filmBlue);font-size:14px}
 @media(max-width:1120px){.shortFilms button{flex-flow:column;align-items:start;gap:7px}.shortFilms button span{width:100%}.shortFilms button img{aspect-ratio:2.15}.shortFilms{gap:10px}}
 @media(max-width:740px){.shortFilms button{font-size:12px}.shortFilms small{font-size:9px}.shortFilms{gap:7px}.filmStart svg{width:17px}}
 
-#paper:disabled,#paper:disabled:hover{opacity:1;color:var(--secondary);border:1px solid var(--line);background:color-mix(in srgb,var(--paper2) 90%,transparent);box-shadow:none;transform:none;cursor:default}
-#paper .soon,.soonContact .soon{font-weight:400;opacity:.92}
+.actions .btn:disabled,.actions .btn:disabled:hover{opacity:1;color:var(--secondary);border:1px solid var(--line);background:color-mix(in srgb,var(--paper2) 90%,transparent);box-shadow:none;transform:none;cursor:default}
+.actions .btn .soon,.soonContact .soon{font-weight:400;opacity:.92}
 .soonContact{color:#aec0db;font-size:13px;display:inline-flex;gap:.35em;align-items:center}
+#verification{scroll-margin-top:calc(var(--nav) + 20px)}
+@media(max-width:1020px){
+ #citation .resources .soonContact{flex-direction:column;align-items:flex-start;gap:2px}
+ #citation .resources .soon{font-size:12px}
+}
+@media(max-width:800px){
+ .actions:has(#github:disabled){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:min(92vw,430px);gap:9px;margin-inline:auto}
+ .actions:has(#github:disabled) .btn{padding-inline:6px;min-width:0}
+}
+@media(max-width:430px){
+ .actions .btn .soon{display:block;font-size:11px;line-height:1.2}
+ .actions .btn{gap:6px;font-size:13px}
+}
 body:not(.taskPage){overflow-x:clip}
 
 html:has(#home){overflow-x:clip}

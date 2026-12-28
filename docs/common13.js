@@ -1,6 +1,8 @@
 'use strict';
+// Enable the project links only when the benchmark repository is public.
+const projectRepo={url:'https://github.com/ciwei6107563/audio-last-exam',published:false};
 const keys=Object.keys(domains),examples=[6,15,22,30,44,46,66,75,83,86,95];
-const coreColors=['#1d6be0','#008d82','#b47a2a'],cat=t=>t.exp?'Exploratory':'Standard',mod=t=>t.files.length===1?'Audio only':t.visual?'Audio + video':'Audio + image',dur=t=>Number(t.dur.toFixed(3))+' s',link=(s,url)=>'<a class="textlink" target="_blank" rel="noreferrer" href="'+url+'">'+s+'</a>',snapURL=()=>'https://github.com/ciwei6107563/audio-last-exam/tree/'+revisions[state.rev],opt=(k,n)=>'<option value="'+k+'">'+esc(n)+'</option>',opts=obj=>Object.entries(obj).map(([k,v])=>opt(k,v)).join(''),listOf=(a,f)=>a.filter(f).length;
+const coreColors=['#1d6be0','#008d82','#b47a2a'],cat=t=>t.exp?'Exploratory':'Standard',mod=t=>t.files.length===1?'Audio only':t.visual?'Audio + video':'Audio + image',dur=t=>Number(t.dur.toFixed(3))+' s',link=(s,url)=>'<a class="textlink" target="_blank" rel="noreferrer" href="'+url+'">'+s+'</a>',snapURL=()=>projectRepo.url+'/tree/'+revisions[state.rev],opt=(k,n)=>'<option value="'+k+'">'+esc(n)+'</option>',opts=obj=>Object.entries(obj).map(([k,v])=>opt(k,v)).join(''),listOf=(a,f)=>a.filter(f).length;
 const explain=['Pick out a brief impact, a faint signal or a subtle change in timing.','Follow several sources at once, count rapid events or connect sounds minutes apart.','Infer an action, an object or a layout from the pattern of sound.'];
 const dataset=db;
 let activeSet=new Set(),pageNum=0;
@@ -9,7 +11,6 @@ function openDialog(label,layout){state.stopFilm?.();state.stopSignal?.();if(!au
 $('#close').onclick=()=>modal.close();modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left||e.target===modal&&e.clientX>modal.getBoundingClientRect().right)modal.close()};modal.onclose=()=>{if(desk&&body.contains(desk.el)){audio.pause();desk.stop();desk=null;sourceID=-1}body.innerHTML='';$('.modalBrowse')?.remove();document.documentElement.classList.remove('locked')};
 function protocol(){
 let std=listOf(dataset,t=>!t.exp);
-$('#spec').href=repo+'#verification';
 const steps=[['Audio input','48 kHz stereo','M3 20v8m5-17v25m5-31v38m5-25v12m5-22v32m5-36v40m5-29v18m5-23v28m5-18v8'],['Analysis','Offline workspace','M5 14l19-10 19 10-19 10zM5 24l19 10 19-10M5 34l19 10 19-10'],['Submission','JSON answer','M17 5h-4Q9 5 9 11v7q0 6-6 6 6 0 6 6v7q0 6 6 6h2M31 5h4q4 0 4 6v7q0 6 6 6-6 0-6 6v7q0 6-6 6h-2M19 24h1m4 0h1m4 0h1'],['Verification','Independent rules','M38 20a16 16 0 1 1-32 0 16 16 0 1 1 32 0ZM34 32l10 11M14 21l6 6 10-12'],['Result','Pass or fail','M5 4h38v40H5zM5 24h38M13 13l4 4 7-8m-10 21 7 7m0-7-7 7M30 14h7m-7 20h7']];
 $('.pipeline').innerHTML=steps.map(([name,body,path])=>'<div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="'+path+'"/></svg><strong>'+name+'</strong><span>'+body+'</span></div>').join('');
 const sections=[
@@ -20,9 +21,35 @@ const sections=[
  ['Do these results establish superhuman hearing?','That claim requires a consistent advantage over trained listeners using the same inputs, tools, replay limits and time budget. This leaderboard compares models.']
 ];
 $('#methods').innerHTML=sections.map(([q,a],i)=>'<details '+(i?'':'open')+'><summary>'+q+'</summary><p>'+a+'</p></details>').join('');
-if($('.resources'))$('.resources').innerHTML=[['GitHub',repo],['Contribute a Task',repo+'/issues/new?title=Task%20proposal'],['Report an Issue',repo+'/issues/new']].map(x=>link(...x)).join('')+'<span class="soonContact" aria-disabled="true">Contact <span class="soon">(Coming soon)</span></span>';
-if($('#bib'))$('#bib').textContent='@misc{audioslastexam'+dataset.length+',\n  title = {Audio’s Last Exam},\n  howpublished = {GitHub repository},\n  url = {'+snapURL()+'},\n  note = {'+dataset.length+'-task collection, commit '+revisions[state.rev].slice(0,8)+'}\n}';}
-
+const rules=$$('#methods details');
+rules[1].id='verification';
+$('#spec').onclick=()=>{rules[1].open=rules[3].open=true};
+renderProjectLinks();
+}
+function renderProjectLinks(){
+ const {url,published}=projectRepo;
+ const github=$('#github');
+ if(github&&published){
+  const a=document.createElement('a');
+  a.className='btn';a.href=url;a.target='_blank';a.rel='noreferrer';
+  a.append(github.firstElementChild,'GitHub');
+  github.replaceWith(a);
+ }
+ const pending=label=>'<span class="soonContact" aria-disabled="true">'+label+' <span class="soon">(Coming soon)</span></span>';
+ const resources=$('.resources');
+ if(resources){
+  const actions=[['GitHub',''],['Contribute a Task','/issues/new?title=Task%20proposal'],['Report an Issue','/issues/new']];
+  resources.innerHTML=actions.map(([label,path])=>published?link(label,url+path):pending(label)).join('')+pending('Contact');
+ }
+ const bib=$('#bib');
+ if(bib){
+  const source=published?'GitHub repository':'Project website';
+  const address=published?snapURL():'https://wentingzou.github.io/audio-last-exam/';
+  const revision=published?', commit '+revisions[state.rev].slice(0,8):'';
+  $('.citeHead span').textContent=published?'Repository citation':'Project citation';
+  bib.textContent='@misc{audioslastexam'+dataset.length+',\n  title = {Audio’s Last Exam},\n  howpublished = {'+source+'},\n  url = {'+address+'},\n  note = {'+dataset.length+'-task collection'+revision+'}\n}';
+ }
+}
 
 const file13=f=>'media/'+f;
 function openLibrary(params={}){const query=new URLSearchParams(params).toString();location.href='tasks.html'+(query?'?'+query:'')}
