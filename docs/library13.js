@@ -29,6 +29,9 @@ const domainIcons=[
    return `<button class="libThumb ${type} t-${t.i}" data-play="${t.i}" aria-label="Play ${esc(t.title)}" title="${label} · ${dur(t)}${img&&type==='audio'?' · Preview photo only':''}">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:sampleWave(t)}<span class="libStamp">${ico(t.visual?'play':type==='audio'?'waves':'layers',13)}${t.dur<1?t.dur.toFixed(2)+'s':filmClock(Math.ceil(t.dur))}</span><span class="libPlay">${ico('play',14)}</span></button>`
  }
  const runFilter=$('#runFilter'),statusBar=$('#outcomeFilter');
+ const modalities=aleScores.data.modality;
+ const visionLabel=modalities.find(g=>g.key==='vision').label;
+ kind.add(new Option(visionLabel,visionLabel),1);
  const choices=[['','All'],['pass','Passed'],['fail','Not passed'],['all','All runs passed'],['some','Mixed results'],['none','No runs passed'],['missing','Missing']];
  runFilter.innerHTML='<option value="">All runs</option>'+aleScores.models.map(m=>opt(m.id,m.name)).join('');
  let outcome='',run=-1;
@@ -40,7 +43,8 @@ const domainIcons=[
  runFilter.onchange=()=>{run=runFilter.selectedIndex-1;outcome='';paint(false);saveView()};
  function paint(top=false){
    const tokens=term.value.toLowerCase().trim().split(/\s+/);
-   const basePool=dataset.filter(t=>(!kind.value||kind.value===cat(t)||kind.value===mod(t))&&
+   const basePool=dataset.filter(t=>(!kind.value||kind.value===cat(t)||kind.value===mod(t)||
+    (kind.value===visionLabel&&t.files.length>1))&&
     tokens.every(x=>[t.id,t.title,t.prompt,domains[t.dom],...t.tags.map(k=>tags[k])].join(' ').toLowerCase().includes(x)));
    const match=(t,key)=>key===''||(group==='domain'?t.dom===key:t.caps.includes(+key));
    const subset=basePool.filter(t=>match(t,selected)&&(!sub||t.tags.includes(sub))&&intersect.every(k=>t.caps.includes(k)));
@@ -66,6 +70,12 @@ const domainIcons=[
    if(state.dark)params.set('theme','dark');
    score.textContent=intersect.length||kind.value||term.value?'All scores':'View scores';
    if(intersect.length||kind.value||term.value)params=new URLSearchParams(state.dark?'theme=dark':'');
+   const modality=modalities.find(g=>g.label===kind.value);
+   if(modality&&!sub&&!intersect.length&&selected===''&&!term.value){
+    score.textContent='View scores';
+    params.set('view','modality');
+    params.set('row',modality.key);
+   }
    if(run>=0)params.set("model",aleScores.models[run].id);score.href='leaderboard13.html'+(params.size?'?'+params:'');
    $('#libExtra').innerHTML=kind.value||term.value||sub||intersect.length||outcome?'<button id="libReset">Clear filters ×</button>':'';
    cards.innerHTML=rows.map(t=>`<article class="libCard" style="--hue:${[211,173,23][t.caps[0]]}">${thumb(t)}<button class="libTitle" data-read="${t.i}"><span>${esc(t.title)}</span><small aria-hidden="true"></small></button><div class="libVerdict">${compactOutcome(t.i,run)}</div><div class="libTags">${t.caps.map(k=>`<button data-cap="${k}" title="Browse ${caps[k]}" class="label${k}">${ico(['detail','tracks','layers'][k],14)}${caps[k]}</button>`).join('')}</div></article>`).join('')||'<p class="libEmpty">No matching tasks. Try a different group or clear the filters.</p>';

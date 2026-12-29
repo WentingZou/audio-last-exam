@@ -1,4 +1,4 @@
-:host{font:400 16px/1.4 Inter,Arial,sans-serif;--serif:Instrument,'Times New Roman',serif;--mono:Plex,monospace;--ease:cubic-bezier(.22,.66,.22,1);--gap:clamp(22px,4.15vw,86px)}
+:host{font:400 16px/1.4 Inter,Arial,sans-serif;--serif:var(--title);--mono:Plex,monospace;--ease:cubic-bezier(.22,.66,.22,1);--gap:clamp(22px,4.15vw,86px)}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 #shell{--navy:#0c1b34;--link:var(--blue);--warm:#ff7a4d;--ink:var(--navy);--sub:#475d78;--s:var(--c0);--c:var(--c1);--d:var(--c2);--rule:#d9e3f1;--muted:#e7edf6;--base:#fff;--fill:#fff;height:100%;display:grid;grid-template-rows:minmax(0,1fr) clamp(72px,11svh,103px);background:var(--base);color:var(--ink);transition:background-color .32s,color .24s;user-select:none;-webkit-font-smoothing:antialiased;line-height:1.36}
@@ -238,3 +238,21 @@ em{font-family:var(--serif);font-weight:400;color:var(--link)}
 #shell #space,#shell #sleeves{backface-visibility:hidden}
 
 #shell #heroTitle,#shell #heroTitle em,#shell #name h2{letter-spacing:.003em;word-spacing:.04em}
+
+/* The shadow tree inherits the page's display family. */
+#shell #heroTitle, #shell #heroTitle em, #shell #name h2 {
+  letter-spacing: var(--title-spacing);
+  word-spacing: .038em;
+}
+#shell #name h2 { line-height: 1.1 }
+@media(min-width:736px) and (min-aspect-ratio:4/5), (max-height:520px) and (orientation:landscape) {
+  #shell #name h2 { font-size: min(5.8vw, 12.1cqh) }
+  #shell #name h2.wide { font-size: min(4.7vw, 11.8cqh) }
+  #shell #name h2.long { font-size: min(3.82vw, 10.6cqh) }
+  #shell #name h2.triple { font-size: min(3.72vw, 8.6cqh) }
+  #shell #name h2 em { margin-left: -.02em }
+}
+@media(max-width:735px) and (min-height:521px), (max-aspect-ratio:4/5) {
+  #shell #name h2, #shell #name h2.wide { font-size: min(9.2vw, 6.5cqh) }
+  #shell #name h2.long, #shell #name h2.triple { font-size: min(7.8vw, 5.8cqh) }
+}

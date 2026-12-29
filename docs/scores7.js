@@ -12,10 +12,19 @@ const aleScores=(function bindScores(data){
     name:data.configurations[i],model:data.names[i],harness:'Codex',effort:data.efforts[i],
     tint:palette[i][1],base:palette[i][0]
   }));
+  // Still-image and video tasks partition the visual inputs. Add counts per run
+  // before computing rates so each tested task carries the same weight.
+  const visual=data.modality.filter(r=>r.key==='02'||r.key==='03');
+  const sum=field=>visual.reduce((acc,r)=>acc+r[field],0);
+  data.modality=[
+    data.modality.find(r=>r.key==='01'),
+    {key:'vision', n:sum('n'), total:sum('total'),
+     pass:models.map(m=>visual.reduce((acc,r)=>acc+r.pass[m.i],0))}
+  ];
   const panels=[
     ['capability','By capability',caps],
     ['domain','By domain',data.domain.map(row=>domains[row.key])],
-    ['modality','By modality',['Audio only','Audio + still image','Audio + video']],
+    ['modality','By modality',['Audio only','Audio + vision']],
     ['type','By task type',['Standard','Exploratory']],
     ['skill','By subskill',data.skill.map(row=>tags[row.key]||'Beyond the audible range')]
   ];

@@ -1,6 +1,6 @@
 'use strict';
 // Enable the project links only when the benchmark repository is public.
-const projectRepo={url:'https://github.com/ciwei6107563/audio-last-exam',published:false};
+const projectRepo={url:'https://github.com/audio-last-exam/audio-last-exam',published:false};
 const keys=Object.keys(domains),examples=[6,15,22,30,44,46,66,75,83,86,95];
 const coreColors=['#1d6be0','#008d82','#b47a2a'],cat=t=>t.exp?'Exploratory':'Standard',mod=t=>t.files.length===1?'Audio only':t.visual?'Audio + video':'Audio + image',dur=t=>Number(t.dur.toFixed(3))+' s',link=(s,url)=>'<a class="textlink" target="_blank" rel="noreferrer" href="'+url+'">'+s+'</a>',snapURL=()=>projectRepo.url+'/tree/'+revisions[state.rev],opt=(k,n)=>'<option value="'+k+'">'+esc(n)+'</option>',opts=obj=>Object.entries(obj).map(([k,v])=>opt(k,v)).join(''),listOf=(a,f)=>a.filter(f).length;
 const explain=['Pick out a brief impact, a faint signal or a subtle change in timing.','Follow several sources at once, count rapid events or connect sounds minutes apart.','Infer an action, an object or a layout from the pattern of sound.'];
@@ -40,15 +40,6 @@ function renderProjectLinks(){
  if(resources){
   const actions=[['Paper',''],['GitHub',''],['Contribute a Task','/issues/new?title=Task%20proposal'],['Report an Issue','/issues/new']];
   resources.innerHTML=published?actions.map(([label,path])=>link(label,url+path)).join(''):'<span class="soonContact">Paper &amp; GitHub <span class="soon">(Coming soon)</span></span>';
- }
- const bib=$('#bib');
- if(bib){
-  const source=published?'GitHub repository':'Project website';
-  const address=published?snapURL():'https://wentingzou.github.io/audio-last-exam/';
-  const revision=published?', commit '+revisions[state.rev].slice(0,8):'';
-  const citeLabel=$('.citeHead > span');
-  if(citeLabel)citeLabel.textContent=published?'Repository citation':'Project citation';
-  bib.textContent='@misc{audioslastexam'+dataset.length+',\n  title = {Audio’s Last Exam},\n  howpublished = {'+source+'},\n  url = {'+address+'},\n  note = {'+dataset.length+'-task collection'+revision+'}\n}';
  }
 }
 

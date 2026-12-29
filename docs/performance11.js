@@ -13,7 +13,7 @@ function mountPerformance(host){
         ${primary.map((r,i)=>`<button type="button" data-score="${i}">${esc(r.label)}</button>`).join('')}
       </div>
       <div class="scoreSelect">
-       <span aria-hidden="true">By domain<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7l6 6 6-6"/></svg></span>
+       <span aria-hidden="true"><b class="scoreDomainLabel">By domain</b><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7l6 6 6-6"/></svg></span>
        <select class="scoreDomain" aria-label="Compare pass rates by domain">
         <option value="">By domain</option>${data.domain.map((r,i)=>opt(i,r.label)).join('')}
        </select>
@@ -105,8 +105,9 @@ function mountPerformance(host){
     buttons.forEach((b,i)=>b.setAttribute('aria-pressed',primary[i]===r?'true':'false'));
     domain.value=chosen?String(data.domain.indexOf(r)):'';
     domain.classList.toggle('chosen',chosen);
+    el('.scoreDomainLabel').textContent=domain.selectedOptions[0].textContent;
     domain.title=chosen?r.label:'Select a domain';
-    el('#scopeCount').textContent=`${chosen?r.label+' · ':''}${r.n}\u00a0of\u00a0${r.total}\u00a0tasks tested`;
+    el('#scopeCount').textContent=`${r.n}\u00a0of\u00a0${r.total}\u00a0tasks tested`;
     el('.scoreTicks').innerHTML=Array.from({length:5},(_,i)=>`<span style="left:${i*25}%">${i*limit/4}%</span>`).join('');
     wave.innerHTML=strokes(r.n);
     el('.scoreNote span').textContent=r.n<26?'Each wave segment represents one task. Bright segments show passes.':'Each line represents one task. Bright lines show passes.';

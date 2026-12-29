@@ -196,6 +196,7 @@ class DomainFlow {
 }
 
 function mountDomainGallery(host,track,template){
+const displayFace=getComputedStyle(host).getPropertyValue('--title').trim();
 const root=host.attachShadow({mode:'open'});
 root.append(template.content.cloneNode(true));
 const cuts=new DomainFlow(host,track,root);
@@ -248,8 +249,8 @@ function cover(i,art){
  c.fillText('tasks',x+first.width+sp,midY+(second.actualBoundingBoxAscent-second.actualBoundingBoxDescent)*.5+3);
  c.textAlign='left';c.letterSpacing='-1.55px';c.fillStyle=ink;c.strokeStyle=ink;c.lineWidth=1.27;c.lineJoin='round';
  const fit=(word,y,size)=>{
-  c.font=size+'px Instrument';let w=c.measureText(word).width;
-  if(w>709)c.font=(size*704/w)+'px Instrument';
+  c.font=size+'px '+displayFace;let w=c.measureText(word).width;
+  if(w>709)c.font=(size*704/w)+'px '+displayFace;
   c.fillText(word,30,y);c.strokeText(word,30,y);return y-c.measureText(word).actualBoundingBoxAscent
  };
  let top;
@@ -957,7 +958,7 @@ async function boot(){
  if(booting||!version||printed===version)return;
  booting=true;
  try{
-  await Promise.all([document.fonts.load('64px Instrument'),document.fonts.load('italic 64px Instrument'),document.fonts.load('14px Plex'),document.fonts.load('500 14px Inter'),document.fonts.load('760 112px Inter')]);
+  await Promise.all([document.fonts.load('64px '+displayFace),document.fonts.load('italic 64px '+displayFace),document.fonts.load('14px Plex'),document.fonts.load('500 14px Inter'),document.fonts.load('760 112px Inter')]);
   if(!painted){resize();painted=true}
   do{const startedVersion=version;await printAll();printed=startedVersion}while(printed!==version);
   active=true;previous=0;theme();measure();$('#load').classList.add('done');wake()

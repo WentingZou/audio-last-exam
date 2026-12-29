@@ -8,7 +8,9 @@
  let detail=params.get('page')!=='overview';
  let mode=options.find(([k])=>k===params.get('view'))?.[0]||'overall';
  let selected=params.get('model')||'',sort='',desc=true;
- let row=Array.isArray(data[mode])?data[mode].find(g=>g.key===params.get('row'))?.key:null;
+ const requestedRow=params.get('row');
+ const rowKey=mode==='modality'&&['02','03'].includes(requestedRow)?'vision':requestedRow;
+ let row=Array.isArray(data[mode])?data[mode].find(g=>g.key===rowKey)?.key:null;
  runs.value=params.get('runs')==='high'?'high':'all';
  measure.value=params.get('format')==='count'?'count':'rate';
  function updateURL(){
@@ -38,8 +40,12 @@
   pick.value=selected;
   modes.hidden=$('.sub').hidden=!detail;
   modes.innerHTML=options.map(([k,t])=>`<button data-mode="${k}" aria-pressed="${mode===k}">${t}</button>`).join('');
+  if(detail && modes.scrollWidth>modes.clientWidth){
+   const tab=modes.querySelector('[aria-pressed="true"]').getBoundingClientRect(), box=modes.getBoundingClientRect();
+   if(tab.left<box.left || tab.right>box.right) modes.scrollLeft+=tab.left-box.left+(tab.width-box.width)/2;
+  }
   const groups=detail&&mode!=='overall'?[...data[mode]]:[];
-  if(row)groups.sort((a,b)=>Number(b.key===row)-Number(a.key===row));
+  if(row&&mode!=='modality')groups.sort((a,b)=>Number(b.key===row)-Number(a.key===row));
   const counts=detail&&measure.value==='count';
   info.textContent=groups.length?'Select a score to see passed tasks. Zero opens the tasks that did not pass.':'Select a pass or failure count to see those tasks. Missing answers count as failures.';
   const sortGroup=groups.find(g=>g.key===sort)||all;
@@ -49,7 +55,8 @@
    return (desc?cmp:-cmp)||all.pass[b.i]-all.pass[a.i]||a.i-b.i
   });
   const th=(k,title,cls='')=>`<th scope="col" class="${cls}" aria-sort="${sort===k?(desc?'descending':'ascending'):'none'}"><button data-sort="${k}">${title}<span aria-hidden="true">${sort===k?(desc?'↓':'↑'):'↕'}</span></button></th>`;
-  const identity=m=>`<th scope="row" class="identity"><button data-model="${m.id}" aria-pressed="${m.id===selected}" title="Highlight · ${m.name}"><b>${m.model}</b><small>${m.effort}</small></button></th><td class="harness">${m.harness}</td>`;
+  const inlineHarness=m=>detail&&mode==='modality'?`<span class="mobileHarness"> · ${m.harness}</span>`:'';
+  const identity=m=>`<th scope="row" class="identity"><button data-model="${m.id}" aria-pressed="${m.id===selected}" title="Highlight · ${m.name}"><b>${m.model}</b><small>${m.effort}${inlineHarness(m)}</small></button></th><td class="harness">${m.harness}</td>`;
   function tasksUrl(m, result, g){
     const query=new URLSearchParams({group:'all',run:m.id,outcome:result});
     if(g){
@@ -57,7 +64,7 @@
      if(mode==='domain')query.set('group',g.key);
      if(mode==='skill')query.set('ability',g.key);
      if(mode==='type')query.set('kind',g.key==='standard'?'Standard':'Exploratory');
-     if(mode==='modality')query.set('kind',g.key==='02'?'Audio + image':g.label);
+     if(mode==='modality')query.set('kind',g.label);
     }
     return 'tasks.html?'+query;
   }
