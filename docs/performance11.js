@@ -1,7 +1,9 @@
 'use strict';
 function mountPerformance(host){
   const {data,models,standings,pct,strokes}=aleScores;
-  document.getElementById("resultLead").textContent="Across nine runs of six models, "+data.agreement[0]+" of the "+data.overall.n+" tasks went unsolved.";
+  const numberWord=n=>['zero','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve'][n]||String(n);
+  const runTotal=models.length,modelTotal=new Set(models.map(m=>m.model)).size;
+  document.getElementById('resultLead').textContent='Across '+numberWord(runTotal)+(runTotal===1?' run of ':' runs of ')+numberWord(modelTotal)+(modelTotal===1?' model, ':' models, ')+data.agreement[0]+' of the '+data.overall.n+' tasks went unsolved.';
   const primary=[data.overall,...data.capability];
   const el=s=>host.querySelector(s);
   host.innerHTML=`
@@ -45,13 +47,14 @@ function mountPerformance(host){
     b.innerHTML=`<span class="scoreName"><span>${esc(m.model)}<small>${esc(m.effort)}</small></span></span>
       <span class="scoreHarness">${esc(m.harness)}</span><span class="scoreRank"></span>
       <span class="scorePlot"><span class="scoreFill"></span><b></b></span><span class="scoreFraction"></span>`;
-    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')focusModel(m.i)});
+    b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&pinned===null)focusModel(m.i)});
     b.addEventListener('focus',()=>focusModel(m.i));
     b.onclick=()=>{pinned=m.i;focusModel(m.i);linkToDetails()};
     group.append(b);
     return b;
   });
   function linkToDetails(){
+    if(location.protocol==='about:')return;
     const url=new URL('leaderboard13.html',document.baseURI);
     if(selection.group!=='overall'){
       url.searchParams.set('view',selection.group);
@@ -64,6 +67,7 @@ function mountPerformance(host){
   }
   // Keep the comparison local to this browser history entry.
   function rememberChart(){
+    if(location.protocol==='about:'||window.ALE_INLINE)return;
     const model=pinned===null?'':models[pinned].id;
     const subset=selection.group+'.'+selection.key;
     const page=new URL(location.href);
@@ -123,7 +127,7 @@ function mountPerformance(host){
         if(Math.abs(dy)>1)b.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:400,easing:'cubic-bezier(.22,.72,.24,1)'});
       }
     }
-    focusModel(list[0].i);
+    focusModel(pinned??list[0].i);
     linkToDetails();
     const best=list.filter(m=>m.rank===1).map(m=>m.name).join(', ');
     el('.scoreSr').textContent=high===0?'No model passed any task in this selection.':`${r.label}. ${r.n} evaluated tasks. ${best} ranked first at ${pct(list[0].solved,r.n)}.`;
@@ -140,6 +144,7 @@ function mountPerformance(host){
   const selected=models.find(m=>m.id===model);
   if(selected){pinned=selected.i;focusModel(pinned);linkToDetails()}
   if(useDark&&!state.dark)document.getElementById('theme').click();
+  if(location.protocol==='about:')host.classList.add('ready');
   new IntersectionObserver(([entry],observer)=>{
     if(!entry.isIntersecting)return;
     host.classList.add('ready');

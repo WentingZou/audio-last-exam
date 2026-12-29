@@ -5,7 +5,6 @@ class DomainFlow {
  constructor(host,track,root){
   this.track=track;this.host=host;
   this.header=document.querySelector('header');
-  this.showcase=document.querySelector('#tasks');
   this.shell=root.querySelector('#shell');
   this.stage=root.querySelector('#stage');
   this.bar=root.querySelector('.bar');
@@ -141,9 +140,6 @@ class DomainFlow {
   const covered=offset>=-1.5,release=clamp((offset-extent)/this.h);
   if(covered===this.behind&&release===this.release)return;
   this.behind=covered;this.release=release;this.draw();
-  const arriving=mathEase(release,0,.68);
-  this.showcase.style.setProperty('--arrival',(state.motion?18*(1-arriving):0)+'px');
-  this.showcase.style.setProperty('--arrivalAlpha',state.motion?.72+.28*arriving:1);
  }
  exit(p,time,mouse){
   this.fold=p;this.draw();this.animateWaves(time,mouse)
@@ -167,6 +163,10 @@ class DomainFlow {
   this.sheet.style.maskImage=stops.length?'linear-gradient(180deg,'+stops.join(',')+')':'none';
   this.sheet.style.opacity=night<=.0001?0:1;
   const edge=ink(1),light=mathEase(edge,.406,.529);
+  if(this.seamTone!==edge){
+    this.seamTone=edge;
+    document.documentElement.style.setProperty('--gallery16',edge.toFixed(3));
+  }
   const glow=state.dark?0:Math.sin(night*Math.PI);
   this.shell.style.backgroundColor=glow>.0001?'rgb('+(255-Math.round(glow*37))+','+(255-Math.round(glow*16))+',255)':'';
   const rgb=(a,b,n)=>'rgb('+a.map((ch,i)=>Math.round(mix(ch,b[i],n))).join(',')+')';
@@ -547,7 +547,7 @@ function setHover(i){if(hot!==i){hot=i;wake()}}
 
 function showTask(i){dropSample();stopTour();openTask(i,catalog[current].rows.map(t=>t.i))}
 $('#browse').onclick=()=>{stopTour();jumpSearch('domain',keys[current])};
-$('#toIndex').onclick=()=>{stopTour();go('tasks')};
+$('#toIndex').onclick=()=>{stopTour();go('protocol')};
 const matrix=$('#matrix'),clue=$('#clue'),numbers=[...root.querySelectorAll('.metricCounts strong')];
 function describeTask(k=-1){
  const row=catalog[current].rows[k];
@@ -717,7 +717,7 @@ function moveTo(i,automatic=false){
 }
 function pick(i){lastWheel=accum=queued=0;moveTo(i)}
 function advance(dir,automatic=false){
- if(chosen===lastDomain&&dir>0){if(automatic)stopTour();else go('tasks');return}
+ if(chosen===lastDomain&&dir>0){if(automatic)stopTour();else go('protocol');return}
  moveTo(chosen+dir,automatic)
 }
 function leaveFor(id){

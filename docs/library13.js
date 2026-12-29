@@ -14,7 +14,7 @@ const domainIcons=[
 ];domainIcons.forEach((d,i)=>paths['lib'+i]=d);
 (()=>{
  const panel=$('#library'),side=$('#libSide'),cards=$('#libCards'),term=$('#search'),kind=$('#category'),exit=$('#closeIndex');
- let group='domain',selected='phys',intersect=[],sub='',found=[],before=null;
+ let group='domain',selected='',intersect=[],sub='',found=[],before=null;
  const labels=()=>group==='domain'?Object.entries(domains):Object.entries(caps);
  const icon=k=>k===''?'tiles':group==='domain'?'lib'+keys.indexOf(k):['detail','tracks','layers'][k];
  const wave=(n=64)=>Array.from({length:n},(_,j)=>{const d=j/(n-1)-.5;return `<path d="M0 63 C76 ${63-d*49} 107 ${63+156*d} 183 ${63-105*d} S291 ${63+150*d} 380 63" stroke-opacity="${.36+Math.cos(d*6)*.14}"/>`}).join('');
@@ -28,11 +28,29 @@ const domainIcons=[
    const type=t.visual?'video':t.files.length>1?'image':'audio';
    return `<button class="libThumb ${type} t-${t.i}" data-play="${t.i}" aria-label="Play ${esc(t.title)}" title="${label} · ${dur(t)}${img&&type==='audio'?' · Preview photo only':''}">${img?`<img src="${img}" alt="" loading="lazy" decoding="async">`:sampleWave(t)}<span class="libStamp">${ico(t.visual?'play':type==='audio'?'waves':'layers',13)}${t.dur<1?t.dur.toFixed(2)+'s':filmClock(Math.ceil(t.dur))}</span><span class="libPlay">${ico('play',14)}</span></button>`
  }
+ const runFilter=$('#runFilter'),statusBar=$('#outcomeFilter');
+ const choices=[['','All'],['pass','Passed'],['fail','Not passed'],['all','All runs passed'],['some','Mixed results'],['none','No runs passed'],['missing','Missing']];
+ runFilter.innerHTML='<option value="">All runs</option>'+aleScores.models.map(m=>opt(m.id,m.name)).join('');
+ let outcome='',run=-1;
+ function matches(t,mode){
+  const a=outcomes[t.id],n=a.reduce((x,y)=>x+y,0);
+  return !mode||({pass:a[run]===1,fail:a[run]===0,none:n===0,all:n===a.length,some:n>0&&n<a.length,missing:!!omitted[t.id]?.[run]})[mode];
+ }
+ statusBar.onclick=e=>{const b=e.target.closest('button');if(!b)return;outcome=b.dataset.result;paint(false);saveView()};
+ runFilter.onchange=()=>{run=runFilter.selectedIndex-1;outcome='';paint(false);saveView()};
  function paint(top=false){
    const tokens=term.value.toLowerCase().trim().split(/\s+/);
-   const pool=dataset.filter(t=>(!kind.value||kind.value===cat(t)||kind.value===mod(t))&&
+   const basePool=dataset.filter(t=>(!kind.value||kind.value===cat(t)||kind.value===mod(t))&&
     tokens.every(x=>[t.id,t.title,t.prompt,domains[t.dom],...t.tags.map(k=>tags[k])].join(' ').toLowerCase().includes(x)));
    const match=(t,key)=>key===''||(group==='domain'?t.dom===key:t.caps.includes(+key));
+   const subset=basePool.filter(t=>match(t,selected)&&(!sub||t.tags.includes(sub))&&intersect.every(k=>t.caps.includes(k)));
+   statusBar.innerHTML=choices.map(([key,label])=>{
+      const n=subset.filter(t=>matches(t,key)).length;
+      if(run<0&&['missing','pass','fail'].includes(key))return '';
+      if(run>=0&&(['some','none','all'].includes(key)||key==='missing'&&!n))return '';
+      return '<button aria-pressed="'+(outcome===key)+'" data-result="'+key+'">'+label+' <strong>'+n+'</strong></button>';
+   }).join('');
+   const pool=basePool.filter(t=>matches(t,outcome));
    const rows=pool.filter(t=>match(t,selected)&&(!sub||t.tags.includes(sub))&&intersect.every(k=>t.caps.includes(k)));
    found=rows.map(t=>t.i);
    $$('#libMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.axis===group));
@@ -46,27 +64,29 @@ const domainIcons=[
    if(sub){params.set('view','skill');params.set('row',sub)}
    else if(selected!==''){params.set('view',group);params.set('row',group==='domain'?selected:String(+selected+1))}
    if(state.dark)params.set('theme','dark');
-   score.textContent=intersect.length||kind.value||term.value?'All scores →':'View scores →';
+   score.textContent=intersect.length||kind.value||term.value?'All scores':'View scores';
    if(intersect.length||kind.value||term.value)params=new URLSearchParams(state.dark?'theme=dark':'');
-   score.href='leaderboard13.html'+(params.size?'?'+params:'');
-   $('#libExtra').innerHTML=kind.value||term.value||sub||intersect.length?'<button id="libReset">Clear filters ×</button>':'';
-   cards.innerHTML=rows.map(t=>`<article class="libCard" style="--hue:${[211,173,23][t.caps[0]]}">${thumb(t)}<button class="libTitle" data-read="${t.i}"><span>${esc(t.title)}</span><small aria-hidden="true">↗</small></button><div class="libTags">${t.caps.map(k=>`<button data-cap="${k}" title="Browse ${caps[k]}" class="label${k}">${ico(['detail','tracks','layers'][k],14)}${caps[k]}</button>`).join('')}</div></article>`).join('')||'<p class="libEmpty">No matching tasks. Try a different group or clear the filters.</p>';
+   if(run>=0)params.set("model",aleScores.models[run].id);score.href='leaderboard13.html'+(params.size?'?'+params:'');
+   $('#libExtra').innerHTML=kind.value||term.value||sub||intersect.length||outcome?'<button id="libReset">Clear filters ×</button>':'';
+   cards.innerHTML=rows.map(t=>`<article class="libCard" style="--hue:${[211,173,23][t.caps[0]]}">${thumb(t)}<button class="libTitle" data-read="${t.i}"><span>${esc(t.title)}</span><small aria-hidden="true"></small></button><div class="libVerdict">${compactOutcome(t.i,run)}</div><div class="libTags">${t.caps.map(k=>`<button data-cap="${k}" title="Browse ${caps[k]}" class="label${k}">${ico(['detail','tracks','layers'][k],14)}${caps[k]}</button>`).join('')}</div></article>`).join('')||'<p class="libEmpty">No matching tasks. Try a different group or clear the filters.</p>';
    if(top)window.scrollTo({top:Math.min(scrollY,Math.max(0,$('.libTools').getBoundingClientRect().top+scrollY-navHeight()-14)),behavior:'instant'});
  }
  function saveView(){
    const p=new URLSearchParams();
    if(group!=='domain')p.set('axis',group);
-   if(selected!==(group==='domain'?'phys':'0'))p.set('group',selected||'all');
+   p.set('group',selected||'all');
+   if(run>=0)p.set('run',runFilter.value);
+   if(outcome)p.set('outcome',outcome);
    if(term.value)p.set('q',term.value);if(kind.value)p.set('kind',kind.value);
    if(sub)p.set('ability',sub);if(intersect.length)p.set('caps',intersect.join(','));
    try{history.replaceState(history.state,'',location.pathname+(p.size?'?'+p:''))}catch{}
  }
  function choose(axis,k,top=true){group=axis;selected=k;intersect=[];sub='';paint(top);saveView()}
- $('#libMode').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.axis,b.dataset.axis==='domain'?'phys':'0')};
+ $('#libMode').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.axis,'')};
  side.onclick=e=>{const b=e.target.closest('button');if(b)choose(group,b.dataset.filter)};
  term.oninput=()=>choose(group,'',false);
  kind.onchange=()=>choose(group,'',false);
- $('#libExtra').onclick=()=>{term.value=kind.value='';choose(group,'')};
+ $('#libExtra').onclick=()=>{term.value=kind.value=outcome='';choose(group,'')};
  cards.onclick=e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-cap')){choose('capability',b.dataset.cap);return}
@@ -77,7 +97,12 @@ const domainIcons=[
  function route(){
    const p=new URLSearchParams(location.search);
    group=p.get('axis')==='capability'||p.has('ability')||p.get('caps')?'capability':'domain';
-   selected=p.get('domain')??p.get('group')??(group==='domain'?'phys':'0');
+   selected=p.get('domain')??p.get('group')??'';
+   outcome=choices.find(z=>z[0]===p.get('outcome'))?.[0]||'';
+   run=aleScores.models.findIndex(m=>m.id===p.get('run'));
+   if(['some','none','all'].includes(outcome))run=-1;
+   if(run<0&&['pass','fail','missing'].includes(outcome))run=0;
+   runFilter.selectedIndex=run+1;
    sub='';intersect=[];
    if(p.has('ability')){const k=p.get('ability');if(tags[k]){sub=k;selected=String(+k[0]-1)}else selected=k}
    if(p.get('caps')){intersect=p.get('caps').split(',').filter(k=>/^[012]$/.test(k)).map(Number);selected=intersect.length===1?String(intersect.shift()):''}
@@ -88,6 +113,6 @@ const domainIcons=[
    const target=dataset.find(t=>t.id===p.get('task'));
    if(target)openTask(target.i,found);
  }
- exit.onclick=()=>{location.href='edition13.html#tasks'};
+ exit.onclick=()=>{location.href='edition13.html#domains'};
  route();
 })();

@@ -3,19 +3,29 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light dark">
 <title>Audio’s Last Exam</title>
-<link rel="icon" type="image/svg+xml" href="./mark6.svg"><link rel="preload" href="type/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="icon" type="image/svg+xml" sizes="any" href="./ale-tab.svg"><link rel="preload" href="type/InstrumentSerif-Regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="type/InstrumentSerif-Italic.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./chapters.css"><link rel="stylesheet" href="./studio.css">
-<link rel="stylesheet" href="./edition.css"><link rel="stylesheet" href="./integration.css"><link rel="stylesheet" href="./performance.css"><link rel="stylesheet" href="./ink6.css"><link rel="stylesheet" href="./flow7.css"><link rel="preload" href="./domains7.css" as="style">
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./chapters.css?v=f62518f8ae"><link rel="stylesheet" href="./studio.css">
+<link rel="stylesheet" href="./edition.css"><link rel="stylesheet" href="./integration.css"><link rel="stylesheet" href="./performance.css"><link rel="stylesheet" href="./ink6.css?v=6ae5156af6"><link rel="stylesheet" href="./flow7.css?v=016b07257a"><link rel="preload" href="./domains7.css" as="style">
 <link rel="stylesheet" href="./editorial10.css">
 <link rel="stylesheet" href="./citation11.css">
-<link rel="stylesheet" href="./revision12.css"><link rel="stylesheet" href="./showcase12.css">
-<link rel="stylesheet" href="./library13.css"><link rel="stylesheet" href="./navigation13.css?v=13-links1"><link rel="stylesheet" href="./signal13.css"><link rel="stylesheet" href="./titles13.css"></head>
-<body>
-<a class="skip" href="#overview">Skip to overview</a>
+<link rel="stylesheet" href="./revision12.css">
+<link rel="stylesheet" href="./library13.css"><link rel="stylesheet" href="./navigation13.css?v=ff6954b34f"><link rel="stylesheet" href="./signal13.css"><link rel="stylesheet" href="./titles13.css"><link rel="stylesheet" href="./reader14.css?v=e10893421e"><link rel="stylesheet" href="./focus15.css?v=344ae5b1b0"><link rel="stylesheet" href="./soft16.css?v=6e0a850e8e"><link rel="stylesheet" href="./folio17.css?v=591b96d1ff"><style>
+/* Preserve the illustration boundaries on the white background. */
+body.folio17 #examples14 .case15 .viewArt15 .drawing17{mask-image:none;max-width:100%;flex:none;width:auto;aspect-ratio:9/4;background-size:200% 300%}
+body.folio17 #examples14 .skill15:first-child .passCase .drawing17{background-position-y:3.4%}
+body.folio17 #examples14 .skill15:first-child .failCase .drawing17{background-position-y:1.2%}
+body.folio17 #examples14 .skill15:last-child .drawing17{background-position-y:98.6%}
+html:not([data-dark]) .folio17 #examples14 .case15 .drawing17{filter:brightness(1.035)}
+html[data-dark] .folio17 #examples14 .viewArt15{isolation:auto;mix-blend-mode:screen}
+html[data-dark] .folio17 #examples14 .case15 .drawing17{mix-blend-mode:normal;filter:brightness(1.035) invert(1) hue-rotate(180deg) brightness(1.1) saturate(1.05)}
+</style><link rel="stylesheet" href="./skills20.css?v=102d5289cf">
+<script>if(location.hash==='#distribution'||location.hash==='#breakdown')location.replace('tasks.html#breakdown')</script><link rel="stylesheet" href="./play21.css?v=7746527825"><link rel="stylesheet" href="./story24.css?v=2ef68bbd00"><link rel="stylesheet" href="./restore26.css?v=b8da853ee2"><link rel="stylesheet" href="./cinema.css?v=72a165cfb5"><link rel="stylesheet" href="./menu28.css?v=410e88ea40"></head>
+<body class="home14 focus15 folio17">
+<a class="skip" href="#findings">Skip to examples</a>
 <header><div class="top">
-<a class="brand" aria-label="Audio’s Last Exam home" href="edition13.html"><img src="mark6.svg" alt=""><span>Audio’s <em>Last</em> Exam</span></a>
-<nav id="nav"><a href="edition13.html" aria-current="page" class="active">Benchmark</a><a href="leaderboard13.html">Leaderboard</a><a href="tasks.html">Tasks</a><a href="walkthroughs.html">Walkthroughs</a><a href="protocol.html">Protocol</a></nav>
+<a class="brand" aria-label="Audio’s Last Exam home" href="#home"><img src="mark6.svg" alt=""><span>Audio’s <em>Last</em> Exam</span></a>
+<nav id="nav" aria-label="Main"><a href="edition13.html" aria-current="page" class="active">Benchmark</a><a href="leaderboard13.html">Leaderboard</a><a href="tasks.html">Tasks</a><a href="protocol.html">Protocol</a></nav>
 <div class="controls"><div class="soundControls"><button id="sound" aria-label="Toggle audio" aria-pressed="false" title="Play a sample through the live visualizer"><span class="waveIcon" aria-hidden="true"></span><span id="soundText">Sound off</span></button></div><i></i>
 <button id="motion" class="circle" aria-label="Pause motion" title="Pause motion" data-icon="pause"></button>
 <button class="circle" id="theme" aria-label="Dark theme" aria-pressed="false" title="Change theme" data-icon="moon"></button>
@@ -27,38 +37,36 @@
 <div class="cover">
 <h1><span>Audio’s</span> <em>Last</em> <span>Exam</span></h1>
 <div class="later">
-<p class="subtitle">A Benchmark for Superhuman Auditory Intelligence</p>
-<p class="lead">Can AI hear what humans miss, track what humans lose,<br> and decode what humans cannot understand?</p>
-<div class="actions">
-<a class="btn primary" href="tasks.html"><span data-icon="tiles"></span>Explore Tasks</a>
-<a class="btn" href="leaderboard13.html"><span data-icon="chart"></span>Leaderboard</a>
-<button class="btn" id="paper" disabled><span data-icon="paper"></span><span>Paper <span class="soon">(Coming soon)</span></span></button>
-<button class="btn" id="github" disabled><span data-icon="git"></span><span>GitHub <span class="soon">(Coming soon)</span></span></button>
-</div></div>
-</div>
-</section>
-<div id="overview">
- <div id="domainFrame">
- <section id="benchmark" class="wrap" aria-labelledby="overviewTitle">
-<div class="chapterHead"><div><h2 id="overviewTitle">Benchmark <em>Overview</em></h2></div>
-<a class="textlink resultsCue" href="#domains">View domains <span aria-hidden="true">↓</span></a>
-</div>
-<p class="sectionLead">We ask models to infer what happened, when it happened or where a sound came from.</p>
-<div class="numbers" id="numbers"></div>
-<div class="splitdata" id="counts"></div>
-
-</section>
+ <p class="subtitle">Can AI hear what humans miss?</p>
+ <div class="actions">
+   <a class="btn primary" href="#findings"><span data-icon="waves"></span>Explore the skills</a>
+   <a class="btn" href="#performance"><span data-icon="chart"></span>View results</a>
  </div>
 </div>
+</div>
+</section>
+<section id="findings" class="wrap" aria-labelledby="findingsTitle">
+ <span id="hearing" class="alias15" aria-hidden="true"></span>
+ <div class="skillTop">
+  <h2 id="findingsTitle">What can AI uncover <em>from sound?</em></h2>
+  
+ </div>
+ <div id="examples14"></div>
+</section>
+<div class="fade16 " data-flow="0.2" aria-hidden="true"><canvas></canvas></div>
+<section id="performance" class="night" aria-labelledby="performanceTitle">
+ <div class="wrap chapter">
+  <div class="chapterHead"><div><h2 id="performanceTitle">Model <em>Performance</em></h2></div>
+   <a class="scoreLink" id="scoreDetails" href="leaderboard13.html">View leaderboard <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h17M14 5l7 7-7 7"/></svg></a>
+  </div>
+  <p id="resultLead" class="sectionLead"></p>
+  <div id="board"></div>
+ </div>
+</section>
+<div id="crossing" aria-hidden="true"><canvas></canvas></div>
+<div id="seam27" aria-hidden="true"></div>
 <div id="domains">
- <svg class="edgeSound" viewBox="0 0 1440 44" preserveAspectRatio="none" aria-hidden="true">
-  <g fill="none" stroke="currentColor" stroke-width="1">
-   <path opacity=".16" d="M0 27 C224 28 268 -5 476 10 S761 50 986 24 S1235 -6 1440 16"/>
-   <path opacity=".29" d="M0 27 C205 32 298 0 492 17 S786 41 969 25 S1235 2 1440 17"/>
-  </g>
-  <path fill="#070f24" d="M0 29 C243 42 300 5 492 23 S782 38 964 27 S1251 6 1440 20 L1440 44 H0 Z"/>
- </svg>
- <div id="domainTrack">
+<div id="domainTrack">
  <div id="domainScene" role="region" aria-label="Tasks by domain"></div>
  <template id="domainContent">
  <link rel="stylesheet" href="./domains7.css">
@@ -105,59 +113,22 @@
   <div class="options">
     <button id="pauseTour" hidden title="Pause tour" aria-label="Pause tour"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#pause"/></svg></button>
     <button id="overview" title="All domains" aria-label="All domains"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><use href="#grid"/></svg><span>All domains</span></button>
-    <button id="toIndex" aria-label="Task showcase" title="Task showcase"><span>Showcase</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
+    <button id="toIndex" aria-label="Jump to scoring method" title="Scoring method"><span>Scoring method</span><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></button>
   </div>
  </div>
  <div id="readout" class="speak" aria-live="polite"></div>
  </div></template>
 </div>
 </div>
-<section id="tasks" class="chapter wrap">
-<div class="chapterHead"><div><h2>Task <em>showcase</em></h2></div><a href="tasks.html" id="browseIndex"><span data-icon="tiles"></span> All 108 tasks <span aria-hidden="true">→</span></a></div>
-<div id="demoModes" role="group" aria-label="Showcase by capability"></div>
-<div class="experience" id="exhibit"></div>
-</section>
-<section id="research" class="wrap">
-<div><h2>What can sound <em>reveal?</em></h2></div>
-<div class="idea"><p id="exampleLink"></p><p>Across all 11 domains, we test how well a listener can detect a clue, track it over time and infer what caused it.</p><a href="#hearing">Explore the three capabilities <span aria-hidden="true">↓</span></a></div>
-</section>
-<div id="crossing" aria-hidden="true"><canvas></canvas></div>
-<section id="hearing" class="night">
-<div class="lab"><div class="wrap labIn">
-<div class="labHead"><div><h2>Beyond Human <em>Hearing</em></h2></div><div class="variants" role="group" aria-label="Examples"><button data-demo="A">One recording</button><button data-demo="B">Three recordings</button></div></div>
-<div class="labBody"><div class="signalLeft"><section class="soundLab">
-   <div class="plotTop"><span id="focusLabel"></span><span id="plotTime"></span></div>
-   <div id="plotLab"><canvas aria-label="Measured audio waveform with annotated positions" role="img"></canvas><div id="scale"></div></div>
-   <div class="transportLab">
-    <button id="play" aria-label="Play clip"></button><button id="replay" aria-label="Replay clip">↺</button>
-    <time></time><input aria-label="Scrub recording" type="range" min="0" step=".001" value="0"><select aria-label="Playback speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1">1×</option></select>
-    <button id="labSound" aria-pressed="true" title="Mute clip">Sound on</button>
-   </div>
-   <div class="evidenceHead"><strong id="frameTitle">Evidence frames</strong><span>Select to view full frame</span></div>
-   <div id="proof"></div>
-  </section></div><div class="signalRight"><div id="capNav" role="group" aria-label="Choose a capability"></div><div id="story" aria-live="polite"></div><div id="capText" hidden></div></div></div>
-<audio id="labAudio" preload="metadata"></audio>
-<dialog id="proofBox"><button id="dismiss" aria-label="Close image">×</button><img alt=""><p></p></dialog>
-<div class="labFoot"><span id="capCaption" aria-live="polite"></span><a id="source" target="_blank" rel="noreferrer">View example ↗</a><button id="capTry" class="btn">Browse tasks</button></div>
-</div></div>
-</section>
-<section id="distribution" class="wrap chapter">
-<div class="chapterHead"><div><h2>Capability <em>Distribution</em></h2></div><label class="selectLabel">Group tasks by<select id="group"><option>Core capabilities</option><option>Domain</option><option>Fine-grained capability</option><option>Task type</option></select></label></div>
-<div class="distGrid"><div><div id="summary"></div><button class="textlink matchList" id="matchList">Browse matching tasks</button></div><div id="plot"><div id="groups"></div><div id="particles"></div><div id="tip" role="tooltip" hidden></div></div></div>
-</section>
-<section class="night" id="performance" aria-labelledby="performanceTitle"><div class="wrap chapter">
-<div class="chapterHead"><div><h2 id="performanceTitle">Model <em>Performance</em></h2></div>
-<a class="scoreLink" id="scoreDetails" href="leaderboard13.html">View leaderboard <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 12h19m-7-7 7 7-7 7"/></svg></a>
-</div>
-<p class="sectionLead" id="resultLead"></p>
-<div id="board"></div>
-</div></section>
+<div class="fade16 gallery16 back16" data-flow="-1.25" aria-hidden="true"><canvas></canvas></div>
+
 <section id="protocol" class="wrap chapter">
-<div class="chapterHead"><div><h2>Evaluation <em>Protocol</em></h2></div><a class="textlink" id="spec" href="#verification">View verification rules</a></div>
-<p class="sectionLead">A model earns one point per task only if every required part of its answer is correct.</p>
-<div class="pipeline"></div><div id="methods"></div>
+<div class="chapterHead"><div><h2>Scoring <em>method</em></h2></div><a class="textlink" id="spec" href="protocol.html">Full protocol ↗</a></div>
+<p class="sectionLead">A task passes only when every required part is correct.</p>
+<div id="methods"></div>
 </section>
 </main>
+<div class="fade16 end16" data-flow="3.7" aria-hidden="true"><canvas></canvas></div>
 <footer id="citation">
 <div class="wrap imprint">
 <div class="endMain"><h2>Audio’s <em>Last</em> Exam</h2>
@@ -168,6 +139,7 @@
 </footer>
 <dialog id="modal"  aria-labelledby="modalTitle"><div class="modalTop"><span id="modalTitle"></span><button class="circle" data-icon="close" aria-label="Close dialog" id="close"></button></div><div id="dialogBody"></div></dialog>
 <div id="notice" role="status"></div>
-<script src="./data.js"></script><script src="./questions.js"></script><script src="./scores7.js"></script><script src="./audio7.js?v=13-links1"></script><script src="./common13.js?v=13-links1"></script><script src="./field9.js"></script><script src="./plates6.js"></script><script src="./domains10.js"></script><script src="./performance11.js"></script><script src="./site10.js"></script><script src="./posters12.js"></script><script src="./showcase13.js"></script><script src="./listen10.js"></script>
-<script src="./signals12.js"></script><script src="./particle13.js"></script><script src="./listening.js?v=13-audio1"></script><script src="./citation11.js"></script>
-</body></html>
+<script src="./data.js"></script><script src="./questions.js"></script><script src="./scores7.js"></script><script src="./outcomes.js?v=3ddf2b004b"></script><script src="./audio7.js?v=ec85095267"></script><script src="./common13.js?v=1ffea4d59e"></script><script src="./evidence14.js?v=86463170a1"></script><script src="./field9.js?v=ee11ba8743"></script><script src="./plates6.js"></script><script src="./domains10.js?v=27749fdaf0"></script><script src="./performance11.js?v=ee6782156a"></script><script src="./site10.js?v=c665f83e89"></script><script src="./posters12.js"></script><script src="./listen10.js?v=33b8ecc3af"></script>
+<script src="./citation11.js"></script>
+<script src="./plates14.js?v=ff00a21bfb"></script><script src="./experience14.js?v=6da193794f"></script>
+<script src="./ribbons16.js?v=632cad6a90"></script></body></html>

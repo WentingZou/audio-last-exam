@@ -241,7 +241,7 @@ function putParts(){
  if(!parts.length)return;
  let clips=document.createElement('div');clips.className='segmentBar';
  clips.innerHTML='<span>Listen separately</span><div>'+parts.map((p,j)=>'<button type="button" data-seg="'+j+'" aria-label="Play clip '+p[2]+'" aria-pressed="false">'+ico('play',10)+p[2]+'</button>').join('')+'<button class="entire" aria-label="Play full recording">'+ico('replay',13)+'All</button></div>';
- query(el.id==='exhibit'?'.monitor':'.transport').after(clips);
+ query('.transport').after(clips);
  $$('.segmentBar [data-seg]',el).forEach((b,i)=>b.onclick=()=>{let p=parts[i];rangePlay(p[0],p[1],i)});
  query('.entire').onclick=launchAll;
  if(id===15){
@@ -322,12 +322,13 @@ if(seek){
 }}
 function questions(){
  const item=db[ids[index]];
- const info=el.id==='exhibit'?'':'<span class="micro">'+esc(item.id)+'</span>';
+ const info='<span class="micro">'+esc(item.id)+'</span>';
  if(story&&step==='listen'){
  box.innerHTML='<h4>A run of falling dominoes.</h4><p>Listen for the first impact, the rush of clicks and the last tile settling. You’ll make three judgments from the same six seconds.</p><button class="btn primary begin">'+(begun?'Try it yourself':ico('play',15)+'Listen now')+'</button><p class="quiet">The layout stays hidden until you reveal the answer.</p>';
  query('.begin').onclick=()=>{if(!begun)start(true);else{step='infer';questions()}};return}
  if(reveal){
  box.innerHTML=(story?'':'<span class="micro">'+'Answer explanation'+'</span>')+'<h4>'+(story?'Three branches, one start.':esc(item.title))+'</h4>'+ids.map((key,i)=>'<div class="resultLine"><span>'+(story?['Branches','Near to far','Finish order'][i]:'Reference answer')+'</span><strong>'+esc(db[key].answer)+'</strong>'+(attempt[i]?'<small>Your answer · '+esc(attempt[i])+'<br>'+compare(db[key],attempt[i])+'</small>':'')+'</div>').join('')+'<div class="reviewActions">'+(story?'<button class="btn primary closerLook">'+ico('play',14)+'Compare finishes</button>':'')+'<button class="textlink again">Try again</button></div>';if(story)query('.closerLook').onclick=jumpFinish;
+ if(typeof displayOutcomes==='function') query('.reviewActions').insertAdjacentHTML('beforebegin',ids.map(key=>displayOutcomes(key,story)).join(''));
  query('.again').onclick=()=>{finishRange();renderFinish=null;reveal=false;begun=false;step=story?'listen':'infer';done=false;index=0;attempt=ids.map(()=> '');ids.forEach(k=>{attempts.delete(k);drafts.delete(k)});if(seek){if(desk===media){audio.pause();audio.currentTime=0}at=0;tiles.hidden=true;wave.hidden=false;query('.modeHint').textContent='Practice playback · Original speed is 1×';draw()}solution.innerHTML='';questions()};return}
  if(done){box.innerHTML='<h4>Ready to check?</h4>'+ids.map((k,i)=>'<div class="resultLine"><span>'+db[k].title+'</span><strong>'+esc(attempt[i]||'Skipped')+'</strong></div>').join('')+'<div class="buttons"><button class="btn primary reveal">Reveal answer</button><button class="textlink revise">Edit answers</button></div>';
  query('.revise').onclick=()=>{done=false;index=0;questions()};query('.reveal').onclick=showAnswer;return}
@@ -370,7 +371,7 @@ function openTask(i,pool=[]){
    $('#modalTitle').textContent='Task · '+db[key].id;
    listenAt(host,key);
    if(db[key].n===66){
-    let line=document.createElement('button');line.className='textlink groupStory';line.textContent='Try all three questions with this recording →';
+    let line=document.createElement('button');line.className='textlink groupStory';line.textContent='Try all three questions with this recording';
     line.onclick=()=>{clearDesk();listenAt(host,66,true);$('#modalTitle').textContent='Three questions · Dominoes';modal.scrollTop=0};
     $('.taskHead',host).after(line)
    }

@@ -464,6 +464,7 @@ let dots=[],bounds;
 let inkMask, pendingIntro=true, fontsReady=false;
 function trace(){
  const [w,h]=size(letters,Math.min(2,devicePixelRatio||1));
+ if(!w||!h||!letters.width||!letters.height){finish();return false}
  const r=hero.getBoundingClientRect(), box=title.getBoundingClientRect();
  const m=document.createElement('canvas');m.width=letters.width;m.height=letters.height;
  inkMask=m;
@@ -544,7 +545,7 @@ function begin(){
  if(!pendingIntro||!fontsReady||document.hidden||scrollY>20)return;
  pendingIntro=false;
  if(!state.motion){finish();return}
- entering=true;letters.hidden=false;trace();introTime=performance.now();paintIntro(0);
+ entering=true;letters.hidden=false;if(trace()===false)return;introTime=performance.now();paintIntro(0);
 }
 if(state.motion&&scrollY<20&&(!location.hash||location.hash==='#home')){
  [title,...late].forEach(el=>el.style.opacity=0);playhead=0;
@@ -553,37 +554,13 @@ document.fonts.ready.then(()=>{fontsReady=true;if(scrollY>20)finish();else begin
 addEventListener('pageshow',e=>{if(e.persisted){pendingIntro=true;begin()}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)begin()});
 const lab=$('#hearing');let prior=-1,sc0=-1,lastHero=0,lastLab=0,lastCross=0;
-// Bring the overview in under the departing cover without moving the pinned
-// gallery's scroll anchors. Both sets of number labels share this frame.
-const overviewFrame=$('#domainFrame'),benchmark=$('#benchmark'),art=hero.querySelector('.art');
-let lead=0,pin=0,paintedAt=null;
-function fitApproach(){
-  const inset=benchmark.offsetTop+parseFloat(getComputedStyle(benchmark).paddingTop);
-  lead=Math.max(0,inset-6);
-  pin=parseFloat(getComputedStyle(overviewFrame).top)||0;
-  paintedAt=null;
-}
-const approachSizer=new ResizeObserver(fitApproach);
-for(const el of [hero,header,overviewFrame,benchmark])approachSizer.observe(el);
-fitApproach();
-function approach(bounds,sc){
-  const room=Math.max(0,bounds.bottom-pin);
-  const key=room*(state.motion?1:-1);
-  if(paintedAt===key)return;
-  paintedAt=key;
-  // The smaller distance wins, with a continuous change of speed as the
-  // overview comes to rest. All transforms clear by the normal sticky point.
-  const lift=room&&lead?(state.motion?lead/Math.pow(1+(lead/room)**4,.25):Math.min(lead,room)):0;
-  overviewFrame.style.transform=lift>.01?'translate3d(0,'+(-lift)+'px,0)':'';
-  // Retain the edge of the ribbon a little longer; its last 5% is transparent.
-  const trail=room?4.7*fade((sc-.065)/.42):0;
-  art.style.transform=trail?'translate3d(0,'+trail+'%,0)':'';
-}
+const art=hero.querySelector('.art');
+function approach(bounds,sc){const trail=bounds.bottom>0?4.7*fade((sc-.065)/.42):0;art.style.transform=trail?'translate3d(0,'+trail+'%,0)':'';}
 function frame(ms){
 requestAnimationFrame(frame);if(document.hidden||document.documentElement.classList.contains('libraryOpen'))return;let delta=Math.min(75,ms-prev);prev=ms;
 const r=hero.getBoundingClientRect(),on=r.bottom>2,isLab=false,cv=null;
 const sc=state.motion?clamp(-r.y/r.height):0;
-if(on||paintedAt!==0)approach(r,sc);
+if(on)art.style.transform=sc?("translateY("+(3*sc)+"%)"):"";
 const cross=$('#crossing canvas'),cr=cross.getBoundingClientRect(),inCross=cr.top<innerHeight&&cr.bottom>0;
 if(pendingIntro&&on&&scrollY<=20)begin();
 if(entering){const t=Math.max(0,ms-introTime)*.001;if(t>=2.85||sc>.10||!state.motion)finish();else paintIntro(t)}
@@ -599,7 +576,7 @@ c.u=mix(c.u,c.du,damp);c.v=mix(c.v,c.dv,damp);if(!c.p)c.speed*=Math.exp(-delta*.
 c.x=mix(c.x,c.targetX,damp);c.y=mix(c.y,c.targetY,damp);c.g=mix(c.g,+c.over,damp);
 smooth+=dt*(.11+c.speed);elapsed+=dt*(.8+signal.amp*.65+c.speed*1.3);
 if(on){
-copy.style.opacity=1-fade(sc/.54);copy.style.transform='translateY('+sc*r.height*.14+'px) scale('+(1-.12*sc)+')';mainGL(sc);
+copy.style.opacity=1-fade(sc/.81);copy.style.transform='translateY('+sc*r.height*.14+'px) scale('+(1-.12*sc)+')';mainGL(sc);
 }
 if(inCross){if(!transitionGL)transitionGL=create(cross,false);transitionGL(state.motion?clamp((innerHeight-cr.top)/(cr.height+innerHeight)):.62)}
 if(isLab){if(!labGL)labGL=create(cv,true);model=state.motion?mix(model,state.capGoal,damp*.68):state.capGoal;labGL(0)}

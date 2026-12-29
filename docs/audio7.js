@@ -22,11 +22,13 @@ motion(state.motion);$('#motion').onclick=()=>motion(!state.motion);
 function menu(show){$('#nav').classList.toggle('open',show);$('#menu').setAttribute('aria-expanded',show);$('#menu').setAttribute('aria-label',show?'Close menu':'Open menu');$('#menu').innerHTML=ico(show?'close':'menu')}
 $('#menu').onclick=()=>menu(!$('#nav').classList.contains('open'));document.addEventListener('click',e=>{if(!e.composedPath().includes($('#menu'))&&$('#nav').classList.contains('open'))menu(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#nav').classList.contains('open')){menu(false);$('#menu').focus()}});
-const primaryAudio=new Audio();let audio=primaryAudio,channels;audio.preload='none';audio.volume=.67;let ac,ana,L,R,buf,tl,tr,sourceID=-1,desk=null;
+const playCopies25={"36":"media/ale-listen-36.wav","37":"media/ale-listen-37.wav","76":"media/ale-listen-76.wav"};
+const path25=i=>playCopies25[db[i].n]||((db[i].extra?'./v6-':'./media/')+db[i].n+'.wav');
+const primaryAudio=new Audio();let audio=primaryAudio,channels;audio.preload='none';audio.volume=.85;let ac,ana,L,R,buf,tl,tr,sourceID=-1,desk=null;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!audio.paused)audio.pause()});
 const signal={lo:0,mid:0,hi:0,amp:0,pan:0,beat:0,pos:0,bins:new Float32Array(64)};
 function connect(){
-if(location.protocol==='file:')return;
+if(location.protocol==='file:'||location.protocol==='about:'||window.ALE_INLINE||!window.AudioContext)return;
 if(!ac){ac=new AudioContext();let src=ac.createMediaElementSource(primaryAudio);ana=ac.createAnalyser();ana.fftSize=2048;ana.smoothingTimeConstant=.65;ana.maxDecibels=-16;buf=new Uint8Array(1024);src.connect(ana);ana.connect(ac.destination);channels=ac.createChannelSplitter(2);src.connect(channels);L=ac.createAnalyser();R=ac.createAnalyser();L.fftSize=R.fftSize=1024;tl=new Float32Array(1024);tr=new Float32Array(1024);channels.connect(L,0);channels.connect(R,1)}
 if(ac.state==='suspended')ac.resume();
 }
@@ -74,9 +76,18 @@ class LocalPlayback {
 function setAudio(i,owner){
 if(sourceID!==i||owner!==desk){audio.pause();if(desk)desk.stop();desk=owner;sourceID=i;
 const vol=audio.volume;if(!db[i].ok&&recordings.has(i)){audio=new LocalPlayback(recordings.get(i),vol)}
-else{audio=primaryAudio;audio.volume=vol;audio.src=(db[i].extra?'./v6-':'./media/')+db[i].n+'.wav'}audio.playbackRate=1;audio.loop=false;audio.muted=false}
+else{audio=primaryAudio;audio.volume=vol;audio.src=path25(i)}audio.playbackRate=1;audio.loop=false;audio.muted=false}
 }
-function play(){state.stopFilm?.();state.stopSignal?.();connect();const id=sourceID;audio.play().catch(e=>{if(id===sourceID&&e.name!=='AbortError')note('Unable to play this recording. Try replaying the sample.')})}
-function status(){let live=!audio.paused&&!audio.muted&&audio.volume>0;$('#sound').setAttribute('aria-pressed',live);$('#soundText').textContent=live?'Sound on':'Sound off';$('#sound').title=live?'Pause playback':'Play a recording through the sound field';if(desk)desk.sync();state.updateSamples?.()}
+function play(){state.stopFilm?.();state.stopSignal?.();if(!desk?.el?.classList?.contains('clip14')){try{connect()}catch{}}if(ac?.state==='suspended')ac.resume().catch(()=>{});const id=sourceID;audio.play().catch(e=>{if(id===sourceID&&e.name!=='AbortError')note('Unable to play this recording. Try replaying the sample.')})}
+function status(){let live=!!state.filmAudible?.()||(!audio.paused&&!audio.muted&&audio.volume>0);$('#sound').setAttribute('aria-pressed',live);$('#soundText').textContent=live?'Sound on':'Sound off';$('#sound').title=live?'Pause playback':'Play a recording through the sound field';if(desk)desk.sync();state.updateSamples?.()}
 for(const evt of ['pause','playing','ended','loadedmetadata','seeking','seeked','ratechange','volumechange'])audio.addEventListener(evt,status);
-$('#sound').onclick=()=>{if(audio.muted||!audio.volume){audio.muted=false;if(!audio.volume)audio.volume=.67;if(!audio.paused){status();return}}if(!audio.paused){audio.pause();return}if(desk?.resume){desk.resume();return}if(!desk&&state.startShowcase){state.startShowcase();return}if(!desk){setAudio(state.task,null)}play()};
+$('#sound').onclick=()=>{if(state.filmSound?.())return;if(audio.muted||!audio.volume){audio.muted=false;if(!audio.volume)audio.volume=.85;if(!audio.paused){status();return}}if(!audio.paused){audio.pause();return}if(desk?.resume){desk.resume();return}if(!desk&&state.startShowcase){state.startShowcase();return}if(!desk){setAudio(state.task,null)}play()};
+
+primaryAudio.addEventListener('error',()=>{
+ if(sourceID<0||audio!==primaryAudio)return;
+ const n=db[sourceID].n;
+ if(playCopies25[n]&&primaryAudio.getAttribute('src')===playCopies25[n]){
+  delete playCopies25[n];primaryAudio.src=path25(sourceID);primaryAudio.play().catch(()=>note('Select Play to retry.'));return;
+ }
+ note('The recording could not be loaded. Please open the complete offline copy.');
+});

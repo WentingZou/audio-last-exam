@@ -35,26 +35,24 @@ header nav{margin-left:1vw}
 #domains{padding:0;background:var(--paper)}
 #tasks{padding-top:clamp(27px,3.1vw,52px);padding-bottom:0}
 #tasks .chapterHead{margin-bottom:clamp(24px,3vw,46px)}
-#demoModes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line)}
-#demoModes button{display:flex;gap:clamp(10px,1.55vw,26px);align-items:baseline;padding:18px clamp(13px,2vw,34px);
- font:400 clamp(26px,2.65vw,40px)/1.12 var(--title);text-align:left;color:var(--ink);letter-spacing:-.028em;
- transition:background-color .24s,color .24s}
-#demoModes button+button{border-left:1px solid var(--line)}
-#demoModes span{font:400 12px Plex;letter-spacing:0;color:var(--blue)}
-#demoModes button:hover{background:var(--tint);color:var(--blue)}
-#demoModes [aria-pressed=true]{background:var(--signal);color:#fff;border-color:var(--signal)}
-#demoModes [aria-pressed=true] span{color:#c8e4ff}
-.demoPicks{display:flex;align-items:center;gap:18px;border-bottom:1px solid var(--line);justify-content:space-between}
-#samples{display:flex;align-items:stretch;position:relative;gap:clamp(16px,2.4vw,45px);min-width:0;overflow-x:auto;scrollbar-width:none}
-#samples button{flex:none;position:relative;color:var(--secondary);font-size:15px;padding:17px 0 15px;border-bottom:2px solid transparent;letter-spacing:-.015em;font-weight:510}
-#samples button:first-child:after{content:none}
-#samples button[aria-pressed=true],#samples button:hover{color:var(--blue);border-color:currentColor}
-#samples button[aria-pressed=true]{font-weight:670}
-#demoCount{font:12px Plex;color:var(--low);white-space:nowrap}
-#exhibit{padding-top:clamp(26px,3vw,48px)}
-#exhibit .taskHead{margin-bottom:10px}
-#exhibit .taskGrid{margin-top:clamp(18px,2vw,30px)}
-#exhibit>h3{max-width:32em}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #catalog{padding-top:36px}
 .catalogAction{gap:14px;flex-wrap:wrap;align-items:center}
 .catalogAction button{white-space:nowrap}
@@ -82,12 +80,12 @@ header nav{margin-left:1vw}
  #counts p{font-size:12px;letter-spacing:-.023em;gap:6px}
  #counts p span:before{display:none}
  #counts .tickbar{height:9px}
- #demoModes button{flex-direction:column;padding:13px 8px;gap:6px;font-size:clamp(18px,5.5vw,24px)}
- #demoModes span{font-size:10px}
- #demoCount{display:none}
- #samples{gap:19px}
- #samples button{font-size:13px;padding:15px 0 12px}
- #exhibit .taskHead{gap:10px}
+ 
+ 
+ 
+ 
+ 
+ 
  #capNav .capOption>button{gap:5px}
  .capOption>button small{font-size:11px}
  #capCaption{gap:.25em;font-size:13px}
@@ -106,41 +104,30 @@ header nav{margin-left:1vw}
 /* Make playback the first action under each listening prompt. */
 header .controls .waveIcon i{display:block}
 #sound[aria-pressed=true] .waveIcon i{animation:listen .65s alternate infinite ease-in-out;animation-delay:var(--delay)}
-#exhibit .transport{
- margin:0;padding:14px 18px 10px;gap:12px;align-items:center;
- background:#0c1934;color:#cee3ff;--line:#36537c;--blue:#8cafe1;
- border-radius:5px 5px 0 0
-}
-#exhibit .monitor{border:0;padding:4px 18px 16px;border-radius:0 0 5px 5px}
-#exhibit .monitorTop{display:none}
-#exhibit .listenPlot{margin:8px 0 11px;height:clamp(122px,min(14vw,21vh),200px)}
-#exhibit .listenPlot:has(.tiles:not([hidden])){height:clamp(170px,16vw,245px)}
-#exhibit .monitor .elapsed,#exhibit .monitor .division,#exhibit .monitor .listenMarks i{color:#a0b9df}
-#exhibit .transport .speed{background-color:#132a50;color:#ecf4ff;border-color:#3c5a83;color-scheme:dark}
-#exhibit .transport .back:hover{background:#142e60}
-#exhibit .transport .listen{width:44px;height:44px;background:#1c478e;color:white}
-#exhibit .transport .listen:hover{background:#2b5595;color:#fff}
-#exhibit .transport .mute{color:#91b2e1}
-#exhibit .transport .vol input{accent-color:#7296cc}
-#exhibit .questionPanel h4{margin-top:0}
-#exhibit .segmentBar button{border-radius:5px}
-#exhibit .taskMeta{margin-top:18px}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 @media(min-width:791px){
- #exhibit .taskGrid{grid-template-columns:minmax(0,1.13fr) minmax(0,1fr);gap:5%;margin-top:clamp(19px,2.7vh,28px)}
+ 
  #tasks{padding-top:clamp(24px,4.4vh,48px)}
  #tasks .chapterHead{margin-bottom:clamp(23px,3.6vh,42px)}
- #exhibit{padding-top:clamp(23px,3.8vh,45px)}
- #demoModes button{padding-block:clamp(14px,1.95vh,20px)}
- #samples button{padding-block:14px 12px}
+ 
+ 
+ 
 }
-@media(max-width:920px){
- #exhibit .transport{padding:12px 13px 8px;gap:9px}
- #exhibit .monitor{padding:2px 13px 12px}
- #exhibit .transport .listen{width:39px;height:39px}
- #exhibit .transport .back{width:34px;height:34px}
- #exhibit .transport .vol input{width:clamp(45px,9.2vw,78px)}
-  #exhibit .listenPlot{height:clamp(126px,18vh,160px)}
-}
+
 @media(max-width:690px){
  #catalog .indexHead{display:block;margin-bottom:20px}
  #catalog .catalogAction{display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:space-between;gap:10px;margin-top:12px;width:100%}
@@ -148,10 +135,10 @@ header .controls .waveIcon i{display:block}
  #catalog .catalogAction #allPlates{font-size:13px}
  #catalog .catalogAction #closeIndex{height:31px;width:31px}
  #tasks .chapterHead{margin-bottom:22px;gap:16px}
- #exhibit .transport .speed{min-height:32px}
- #exhibit .transport .vol input{width:clamp(45px,16vw,85px)}
- #exhibit .transport{gap:7px}
- #exhibit .transport .vol{gap:4px}
- #exhibit .listenPlot{height:128px}
+ 
+ 
+ 
+ 
+ 
 }
-@media(max-width:358px){#exhibit .transport .vol input{display:none}}
+
